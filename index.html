@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <!-- Viewport esencial para diseño responsivo en dispositivos móviles -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Andes & Horizonte | Agencia de Viajes - Prototipo HCI</title>
+    <!-- Tipografía Google Fonts: 'Plus Jakarta Sans' para títulos y 'Inter' para lectura cómoda -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==========================================================================
+           1. VARIABLES Y SISTEMA DE DISEÑO (DESIGN TOKENS - PRINCIPIOS HCI)
+           - Contraste WCAG AA/AAA garantizado entre fondos y textos.
+           - Escala tipográfica fluida y espaciado consistente (Ley de Proximidad).
+           ========================================================================== */
+        :root {
+            /* Paleta de colores principal */
+            --color-primary: #0F4C81;       /* Azul profundo confiable (Classic Blue) */
+            --color-primary-dark: #093154;  /* Estado hover/active */
+            --color-accent: #E85D04;        /* Naranja terracota vibrante para CTAs (Alta visibilidad) */
+            --color-accent-hover: #D04E00;
+            
+            /* Neutros y superficies */
+            --color-bg: #F8FAFC;            /* Fondo general suave para reducir fatiga visual */
+            --color-surface: #FFFFFF;       /* Tarjetas y contenedores */
+            --color-text-main: #0F172A;     /* Texto principal de alto contraste */
+            --color-text-muted: #475569;    /* Texto secundario legible */
+            --color-border: #E2E8F0;        /* Divisores sutiles */
+            --color-success: #059669;       /* Etiquetas de oferta / confirmación */
+
+            /* Tipografía */
+            --font-heading: 'Plus Jakarta Sans', sans-serif;
+            --font-body: 'Inter', sans-serif;
+
+            /* Espaciado y Bordes */
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 20px;
+            --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.1);
+            --shadow-lg: 0 20px 35px -10px rgba(15, 23, 42, 0.18);
+
+            /* Accesibilidad y Ley de Fitts */
+            --min-touch-target: 44px;       /* Tamaño mínimo recomendado para dedos en móvil */
+            --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ==========================================================================
+           2. RESET Y ESTILOS BASE
+           ========================================================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth; /* Navegación fluida al hacer clic en anclas */
+            font-size: 16px;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--color-bg);
+            color: var(--color-text-main);
+            line-height: 1.6;
+            overflow-x: hidden; /* Previene scroll horizontal accidental en móvil */
+        }
+
+        h1, h2, h3, h4 {
+            font-family: var(--font-heading);
+            line-height: 1.2;
+            color: var(--color-text-main);
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        img {
+            max-width: 100%;
+            display: block;
+        }
+
+        /* Indicador de foco accesible para navegación con teclado (Tab) */
+        :focus-visible {
+            outline: 3px solid var(--color-accent);
+            outline-offset: 3px;
+        }
+
+        /* Contenedor centralizado */
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.25rem;
+        }
+
+        /* ==========================================================================
+           3. BOTONES Y COMPONENTES INTERACTIVOS (AFFORDANCE Y LEY DE FITTS)
+           ========================================================================== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            min-height: var(--min-touch-target); /* Garantiza área táctil cómoda */
+            padding: 0.75rem 1.5rem;
+            font-family: var(--font-body);
+            font-weight: 600;
+            font-size: 0.95rem;
+            border-radius: var(--radius-sm);
+            border: none;
+            cursor: pointer;
+            transition: transform var(--transition-fast), background-color var(--transition-fast), box-shadow var(--transition-fast);
+        }
+
+        /* Retroalimentación visual inmediata al pasar el cursor o presionar */
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary {
+            background-color: var(--color-accent);
+            color: #FFFFFF;
+            box-shadow: 0 4px 12px rgba(232, 93, 4, 0.3);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--color-accent-hover);
+            box-shadow: 0 6px 16px rgba(232, 93, 4, 0.4);
+        }
+
+        .btn-secondary {
+            background-color: var(--color-primary);
+            color: #FFFFFF;
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--color-primary-dark);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--color-primary);
+            border: 2px solid var(--color-primary);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--color-primary);
+            color: #FFFFFF;
+        }
+
+        /* ==========================================================================
+           4. ENCABEZADO FIJO Y MENÚ HAMBURGUESA PURO CSS (CHECKBOX HACK)
+           ========================================================================== */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background-color: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--color-border);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .header-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 76px;
+        }
+
+        /* Logotipo */
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-family: var(--font-heading);
+            font-weight: 800;
+            font-size: 1.35rem;
+            color: var(--color-primary);
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-accent));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        /* Checkbox oculto para controlar el menú móvil sin JavaScript */
+        .nav-toggle-checkbox {
+            display: none;
+        }
+
+        /* Botón hamburguesa (visible solo en móvil/tablet) */
+        .nav-toggle-label {
+            display: none;
+            cursor: pointer;
+            width: var(--min-touch-target);
+            height: var(--min-touch-target);
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-sm);
+        }
+
+        .nav-toggle-label:hover {
+            background-color: var(--color-bg);
+        }
+
+        /* Líneas del icono hamburguesa */
+        .hamburger-lines {
+            width: 24px;
+            height: 18px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .hamburger-lines span {
+            display: block;
+            height: 3px;
+            width: 100%;
+            background-color: var(--color-text-main);
+            border-radius: 3px;
+            transition: all 0.3s ease;
+        }
+
+        /* Navegación principal */
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .nav-list {
+            display: flex;
+            align-items: center;
+            gap: 1.75rem;
+        }
+
+        .nav-link {
+            font-weight: 500;
+            color: var(--color-text-main);
+            padding: 0.5rem 0.25rem;
+            position: relative;
+            transition: color var(--transition-fast);
+        }
+
+        .nav-link:hover {
+            color: var(--color-accent);
+        }
+
+        /* Subrayado animado al hacer hover */
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0%;
+            height: 2px;
+            background-color: var(--color-accent);
+            transition: width var(--transition-fast);
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* ==========================================================================
+           5. SECCIÓN HERO Y BUSCADOR DE VIAJES (PROXIMIDAD Y JERARQUÍA VISUAL)
+           ========================================================================== */
+        .hero {
+            position: relative;
+            min-height: 580px;
+            display: flex;
+            align-items: center;
+            padding: 4rem 0 6rem;
+            /* Imagen de fondo de alta calidad con superposición oscura para garantizar contraste de texto */
+            background: linear-gradient(rgba(9, 49, 84, 0.72), rgba(15, 23, 42, 0.82)),
+                        url('https://images.unsplash.com/photo-1526392060635-9d6019884377?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+            color: #FFFFFF;
+        }
+
+        .hero-content {
+            max-width: 780px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background-color: rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 0.4rem 1rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            margin-bottom: 1.25rem;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            color: #FFFFFF;
+            font-size: clamp(2.2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            margin-bottom: 1.25rem;
+            letter-spacing: -0.02em;
+        }
+
+        .hero p {
+            font-size: clamp(1.05rem, 2vw, 1.25rem);
+            color: #E2E8F0;
+            margin-bottom: 2.5rem;
+            max-width: 620px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Buscador Rápido (Tarjeta flotante con agrupación lógica) */
+        .search-widget {
+            background-color: var(--color-surface);
+            border-radius: var(--radius-md);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-lg);
+            color: var(--color-text-main);
+            text-align: left;
+            display: grid;
+            grid-template-columns: 1.4fr 1fr 1fr auto;
+            gap: 1rem;
+            align-items: end;
+        }
+
+        .search-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .search-group label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--color-text-muted);
+            letter-spacing: 0.5px;
+        }
+
+        .search-input {
+            width: 100%;
+            min-height: var(--min-touch-target);
+            padding: 0.65rem 0.9rem;
+            border: 1.5px solid var(--color-border);
+            border-radius: var(--radius-sm);
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            color: var(--color-text-main);
+            background-color: var(--color-bg);
+            transition: border-color var(--transition-fast), background-color var(--transition-fast);
+        }
+
+        .search-input:hover {
+            border-color: #94A3B8;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            background-color: #FFFFFF;
+            box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.15);
+        }
+
+        /* ==========================================================================
+           6. SECCIONES GENERALES Y ENCABEZADOS DE SECCIÓN
+           ========================================================================== */
+        .section {
+            padding: 5rem 0;
+        }
+
+        .section-alt {
+            background-color: #FFFFFF;
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 650px;
+            margin: 0 auto 3.5rem;
+        }
+
+        .section-tag {
+            color: var(--color-accent);
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .section-header h2 {
+            font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+            margin-bottom: 0.75rem;
+        }
+
+        .section-header p {
+            color: var(--color-text-muted);
+            font-size: 1.05rem;
+        }
+
+        /* ==========================================================================
+           7. DESTINOS POPULARES (TARJETAS CON LEY DE PROXIMIDAD Y AFFORDANCE)
+           ========================================================================== */
+        .destinations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background-color: var(--color-surface);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            border: 1px solid var(--color-border);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-media {
+            position: relative;
+            height: 210px;
+            overflow: hidden;
+        }
+
+        .card-media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .card:hover .card-media img {
+            transform: scale(1.06);
+        }
+
+        .card-badge {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background-color: var(--color-success);
+            color: #FFFFFF;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.35rem 0.75rem;
+            border-radius: 50px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+
+        .card-badge.popular {
+            background-color: var(--color-accent);
+        }
+
+        .card-body {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .card-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: var(--color-text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            margin-bottom: 0.6rem;
+        }
+
+        .card-desc {
+            color: var(--color-text-muted);
+            font-size: 0.92rem;
+            margin-bottom: 1.5rem;
+            flex-grow: 1;
+        }
+
+        .card-footer {
+            padding-top: 1rem;
+            border-top: 1px solid var(--color-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .price-box span {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--color-text-muted);
+        }
+
+        .price-box strong {
+            font-size: 1.35rem;
+            color: var(--color-primary);
+            font-family: var(--font-heading);
+        }
+
+        /* ==========================================================================
+           8. BENEFICIOS / POR QUÉ ELEGIRNOS (ICONOGRAFÍA CLARA Y ESCANEABILIDAD)
+           ========================================================================== */
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 2rem;
+        }
+
+        .benefit-item {
+            padding: 2rem 1.5rem;
+            background-color: var(--color-bg);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--color-border);
+            text-align: center;
+            transition: border-color var(--transition-fast);
+        }
+
+        .benefit-item:hover {
+            border-color: var(--color-primary);
+        }
+
+        .benefit-icon {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 1.25rem;
+            background-color: rgba(15, 76, 129, 0.1);
+            color: var(--color-primary);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .benefit-item h3 {
+            font-size: 1.15rem;
+            margin-bottom: 0.6rem;
+        }
+
+        .benefit-item p {
+            font-size: 0.92rem;
+            color: var(--color-text-muted);
+        }
+
+        /* ==========================================================================
+           9. TESTIMONIOS DE VIAJEROS (PRUEBA SOCIAL Y CONFIANZA)
+           ========================================================================== */
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .testimonial-card {
+            background-color: var(--color-surface);
+            padding: 2rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--color-border);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .stars {
+            color: #F59E0B;
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            letter-spacing: 2px;
+        }
+
+        .testimonial-text {
+            font-style: italic;
+            color: var(--color-text-main);
+            margin-bottom: 1.5rem;
+            font-size: 0.98rem;
+        }
+
+        .author {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .author-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background-color: var(--color-primary);
+            color: #FFFFFF;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+        }
+
+        .author-info strong {
+            display: block;
+            font-size: 0.95rem;
+        }
+
+        .author-info span {
+            font-size: 0.82rem;
+            color: var(--color-text-muted);
+        }
+
+        /* ==========================================================================
+           10. FORMULARIO DE COTIZACIÓN ACCESIBLE (USABILIDAD EN FORMULARIOS)
+           ========================================================================== */
+        .quote-wrapper {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-dark));
+            border-radius: var(--radius-lg);
+            padding: 3rem;
+            color: #FFFFFF;
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 3rem;
+            align-items: center;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .quote-info h2 {
+            color: #FFFFFF;
+            font-size: clamp(1.75rem, 3vw, 2.25rem);
+            margin-bottom: 1rem;
+        }
+
+        .quote-info p {
+            color: #CBD5E1;
+            margin-bottom: 1.5rem;
+        }
+
+        .quote-list li {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+            font-size: 0.95rem;
+        }
+
+        .quote-form {
+            background-color: var(--color-surface);
+            padding: 2rem;
+            border-radius: var(--radius-md);
+            color: var(--color-text-main);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.15rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.88rem;
+            margin-bottom: 0.4rem;
+            color: var(--color-text-main);
+        }
+
+        .form-control {
+            width: 100%;
+            min-height: var(--min-touch-target);
+            padding: 0.7rem 0.9rem;
+            border: 1.5px solid var(--color-border);
+            border-radius: var(--radius-sm);
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.15);
+        }
+
+        textarea.form-control {
+            min-height: 95px;
+            resize: vertical;
+        }
+
+        /* ==========================================================================
+           11. PIE DE PÁGINA (FOOTER ESTRUCTURADO)
+           ========================================================================== */
+        .footer {
+            background-color: #0F172A;
+            color: #CBD5E1;
+            padding: 4.5rem 0 2rem;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
+            gap: 2.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .footer-brand .logo {
+            color: #FFFFFF;
+            margin-bottom: 1rem;
+        }
+
+        .footer-brand p {
+            font-size: 0.92rem;
+            color: #94A3B8;
+            margin-bottom: 1.5rem;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .social-link {
+            width: var(--min-touch-target);
+            height: var(--min-touch-target);
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            transition: background-color var(--transition-fast), transform var(--transition-fast);
+        }
+
+        .social-link:hover {
+            background-color: var(--color-accent);
+            transform: translateY(-3px);
+        }
+
+        .footer h4 {
+            color: #FFFFFF;
+            font-size: 1.05rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.7rem;
+        }
+
+        .footer-links a {
+            color: #94A3B8;
+            font-size: 0.92rem;
+            transition: color var(--transition-fast);
+        }
+
+        .footer-links a:hover {
+            color: #FFFFFF;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 1.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: #94A3B8;
+        }
+
+        /* ==========================================================================
+           12. MEDIA QUERIES (ADAPTABILIDAD TABLET Y MÓVIL)
+           ========================================================================== */
+        
+        /* Tablet (<= 992px) */
+        @media (max-width: 992px) {
+            .search-widget {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .quote-wrapper {
+                grid-template-columns: 1fr;
+                padding: 2.25rem;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        /* Móvil (<= 768px) */
+        @media (max-width: 768px) {
+            /* Mostrar botón hamburguesa */
+            .nav-toggle-label {
+                display: flex;
+            }
+
+            /* Menú desplegable móvil */
+            .nav-menu {
+                position: absolute;
+                top: 76px;
+                left: 0;
+                width: 100%;
+                background-color: var(--color-surface);
+                flex-direction: column;
+                align-items: stretch;
+                padding: 1.5rem;
+                gap: 1.25rem;
+                border-bottom: 1px solid var(--color-border);
+                box-shadow: var(--shadow-md);
+                
+                /* Oculto por defecto */
+                opacity: 0;
+                visibility: hidden;
+                transform: translateY(-10px);
+                transition: all 0.25s ease;
+            }
+
+            /* Mostrar menú cuando el checkbox está marcado */
+            .nav-toggle-checkbox:checked ~ .nav-menu {
+                opacity: 1;
+                visibility: visible;
+                transform: translateY(0);
+            }
+
+            /* Animación de la hamburguesa a "X" */
+            .nav-toggle-checkbox:checked ~ .nav-toggle-label .hamburger-lines span:nth-child(1) {
+                transform: translateY(7.5px) rotate(45deg);
+            }
+            .nav-toggle-checkbox:checked ~ .nav-toggle-label .hamburger-lines span:nth-child(2) {
+                opacity: 0;
+            }
+            .nav-toggle-checkbox:checked ~ .nav-toggle-label .hamburger-lines span:nth-child(3) {
+                transform: translateY(-7.5px) rotate(-45deg);
+            }
+
+            .nav-list {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.5rem;
+            }
+
+            .nav-link {
+                display: block;
+                padding: 0.75rem;
+                border-radius: var(--radius-sm);
+            }
+
+            .nav-link:hover {
+                background-color: var(--color-bg);
+            }
+
+            .nav-link::after {
+                display: none;
+            }
+
+            .search-widget {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ======================================================================
+         ENCABEZADO FIJO CON NAVEGACIÓN RESPONSIVA (CHECKBOX HACK PURO CSS)
+         ====================================================================== -->
+    <header class="header">
+        <div class="container header-container">
+            <!-- Logotipo con alto contraste -->
+            <a href="#inicio" class="logo" aria-label="Andes y Horizonte - Ir al inicio">
+                <div class="logo-icon" aria-hidden="true">
+                    <!-- Icono SVG Brújula/Montaña -->
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m8 3 4 8 5-5 5 15H2L8 3z"/>
+                    </svg>
+                </div>
+                <span>Andes &amp; Horizonte</span>
+            </a>
+
+            <!-- Controlador oculto para menú móvil -->
+            <input type="checkbox" id="nav-toggle" class="nav-toggle-checkbox" aria-label="Abrir menú de navegación">
+            
+            <!-- Botón hamburguesa táctil (44x44px) -->
+            <label for="nav-toggle" class="nav-toggle-label" aria-hidden="true">
+                <div class="hamburger-lines">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </label>
+
+            <!-- Menú de enlaces y CTA principal -->
+            <nav class="nav-menu" aria-label="Navegación principal">
+                <ul class="nav-list">
+                    <li><a href="#inicio" class="nav-link">Inicio</a></li>
+                    <li><a href="#destinos" class="nav-link">Destinos</a></li>
+                    <li><a href="#beneficios" class="nav-link">Beneficios</a></li>
+                    <li><a href="#testimonios" class="nav-link">Experiencias</a></li>
+                </ul>
+                <a href="#cotizar" class="btn btn-primary">Reservar Ahora</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <!-- ==================================================================
+             SECCIÓN HERO + BUSCADOR RÁPIDO
+             ================================================================== -->
+        <section id="inicio" class="hero">
+            <div class="container">
+                <div class="hero-content">
+                    <span class="hero-badge">Explora el Perú sin preocupaciones</span>
+                    <h1>Descubre paisajes inolvidables con guías expertos</h1>
+                    <p>Diseñamos experiencias de viaje auténticas, seguras y personalizadas desde los Andes hasta la Amazonía peruana.</p>
+                </div>
+
+                <!-- Buscador rápido con etiquetas explícitas (Usabilidad y Proximidad) -->
+                <form class="search-widget" action="#destinos" aria-label="Buscador rápido de paquetes turísticos">
+                    <div class="search-group">
+                        <label for="destino-input">¿A dónde quieres ir?</label>
+                        <select id="destino-input" class="search-input" name="destino">
+                            <option value="">Selecciona un destino...</option>
+                            <option value="cusco">Cusco y Machu Picchu</option>
+                            <option value="paracas">Paracas e Islas Ballestas</option>
+                            <option value="arequipa">Arequipa y Cañón del Colca</option>
+                            <option value="tarapoto">Tarapoto y Laguna Azul</option>
+                        </select>
+                    </div>
+
+                    <div class="search-group">
+                        <label for="fecha-input">Fecha aproximada</label>
+                        <input type="date" id="fecha-input" class="search-input" name="fecha">
+                    </div>
+
+                    <div class="search-group">
+                        <label for="viajeros-input">Viajeros</label>
+                        <select id="viajeros-input" class="search-input" name="viajeros">
+                            <option value="1">1 Adulto</option>
+                            <option value="2" selected>2 Adultos</option>
+                            <option value="3">Familia (3-4 pers.)</option>
+                            <option value="5">Grupo (+5 pers.)</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                        </svg>
+                        Buscar Viajes
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ==================================================================
+             SECCIÓN DESTINOS POPULARES (TARJETAS RESPONSIVAS)
+             ================================================================== -->
+        <section id="destinos" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-tag">Paquetes Destacados</span>
+                    <h2>Destinos más elegidos del mes</h2>
+                    <p>Tarifas transparentes con alojamiento, traslados y entradas incluidas.</p>
+                </div>
+
+                <div class="destinations-grid">
+                    <!-- Tarjeta 1: Cusco -->
+                    <article class="card">
+                        <div class="card-media">
+                            <span class="card-badge popular">Más Vendido</span>
+                            <img src="https://images.unsplash.com/photo-1587595431973-160d0d94add1?auto=format&fit=crop&w=800&q=80" alt="Vista panorámica de la ciudadela inca de Machu Picchu en Cusco">
+                        </div>
+                        <div class="card-body">
+                            <div class="card-meta">
+                                <span>📍 Cusco, Perú</span>
+                                <span>⏱ 4 Días / 3 Noches</span>
+                            </div>
+                            <h3 class="card-title">Cusco Imperial &amp; Machu Picchu</h3>
+                            <p class="card-desc">Recorre el Valle Sagrado, Ollantaytambo y maravíllate con el amanecer en Machu Picchu con tren panorámico incluido.</p>
+                            <div class="card-footer">
+                                <div class="price-box">
+                                    <span>Desde</span>
+                                    <strong>S/ 1,290</strong>
+                                </div>
+                                <a href="#cotizar" class="btn btn-outline">Ver detalles</a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Tarjeta 2: Paracas -->
+                    <article class="card">
+                        <div class="card-media">
+                            <span class="card-badge">-15% Oferta</span>
+                            <img src="https://images.unsplash.com/photo-1580619305218-8423a7ef79b4?auto=format&fit=crop&w=800&q=80" alt="Acantilados y mar azul en la Reserva Nacional de Paracas">
+                        </div>
+                        <div class="card-body">
+                            <div class="card-meta">
+                                <span>📍 Ica, Perú</span>
+                                <span>⏱ 2 Días / 1 Noche</span>
+                            </div>
+                            <h3 class="card-title">Paracas &amp; Oasis Huacachina</h3>
+                            <p class="card-desc">Excursión en deslizador a las Islas Ballestas, Reserva Nacional de Paracas y aventura en tubulares por las dunas.</p>
+                            <div class="card-footer">
+                                <div class="price-box">
+                                    <span>Desde</span>
+                                    <strong>S/ 450</strong>
+                                </div>
+                                <a href="#cotizar" class="btn btn-outline">Ver detalles</a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Tarjeta 3: Arequipa -->
+                    <article class="card">
+                        <div class="card-media">
+                            <img src="https://images.unsplash.com/photo-1596422846543-75c6fc197f07?auto=format&fit=crop&w=800&q=80" alt="Arquitectura de sillar blanco y volcán Misti en Arequipa">
+                        </div>
+                        <div class="card-body">
+                            <div class="card-meta">
+                                <span>📍 Arequipa, Perú</span>
+                                <span>⏱ 3 Días / 2 Noches</span>
+                            </div>
+                            <h3 class="card-title">Ciudad Blanca &amp; Cañón del Colca</h3>
+                            <p class="card-desc">Descubre el Monasterio de Santa Catalina, la ruta del sillar y observa el majestuoso vuelo del cóndor en la Cruz del Cóndor.</p>
+                            <div class="card-footer">
+                                <div class="price-box">
+                                    <span>Desde</span>
+                                    <strong>S/ 780</strong>
+                                </div>
+                                <a href="#cotizar" class="btn btn-outline">Ver detalles</a>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Tarjeta 4: Tarapoto -->
+                    <article class="card">
+                        <div class="card-media">
+                            <span class="card-badge">Todo Incluido</span>
+                            <img src="https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=800&q=80" alt="Catarata rodeada de vegetación tropical en Tarapoto">
+                        </div>
+                        <div class="card-body">
+                            <div class="card-meta">
+                                <span>📍 San Martín, Perú</span>
+                                <span>⏱ 4 Días / 3 Noches</span>
+                            </div>
+                            <h3 class="card-title">Tarapoto &amp; Laguna Azul</h3>
+                            <p class="card-desc">Sumérgete en las cataratas de Ahuashiyacu, navega por la Laguna Azul en Sauce y disfruta de la gastronomía amazónica.</p>
+                            <div class="card-footer">
+                                <div class="price-box">
+                                    <span>Desde</span>
+                                    <strong>S/ 890</strong>
+                                </div>
+                                <a href="#cotizar" class="btn btn-outline">Ver detalles</a>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================================================================
+             SECCIÓN BENEFICIOS (LEY DE PROXIMIDAD Y ESCANEABILIDAD)
+             ================================================================== -->
+        <section id="beneficios" class="section section-alt">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-tag">Compromiso y Seguridad</span>
+                    <h2>¿Por qué viajar con nosotros?</h2>
+                    <p>Cada detalle está pensado para brindarte tranquilidad desde el primer clic.</p>
+                </div>
+
+                <div class="benefits-grid">
+                    <div class="benefit-item">
+                        <div class="benefit-icon" aria-hidden="true">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            </svg>
+                        </div>
+                        <h3>Asistencia 24/7</h3>
+                        <p>Acompañamiento continuo por WhatsApp y teléfono durante todo tu itinerario en destino.</p>
+                    </div>
+
+                    <div class="benefit-item">
+                        <div class="benefit-icon" aria-hidden="true">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+                            </svg>
+                        </div>
+                        <h3>Cambios Flexibles</h3>
+                        <p>Reprograma tus fechas sin penalidades hasta 72 horas antes de iniciar tu aventura.</p>
+                    </div>
+
+                    <div class="benefit-item">
+                        <div class="benefit-icon" aria-hidden="true">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>
+                            </svg>
+                        </div>
+                        <h3>Guías Certificados</h3>
+                        <p>Profesionales locales acreditados por MINCETUR que comparten la historia viva de cada lugar.</p>
+                    </div>
+
+                    <div class="benefit-item">
+                        <div class="benefit-icon" aria-hidden="true">
+                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                            </svg>
+                        </div>
+                        <h3>Sin Costos Ocultos</h3>
+                        <p>El precio que ves incluye impuestos, entradas oficiales y traslados pactados.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================================================================
+             SECCIÓN TESTIMONIOS (CONFIANZA Y VALIDACIÓN SOCIAL)
+             ================================================================== -->
+        <section id="testimonios" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <span class="section-tag">Opiniones Reales</span>
+                    <h2>Lo que dicen nuestros viajeros</h2>
+                    <p>Más de 4,500 pasajeros satisfechos nos respaldan en todo el Perú.</p>
+                </div>
+
+                <div class="testimonials-grid">
+                    <article class="testimonial-card">
+                        <div class="stars" aria-label="Calificación: 5 de 5 estrellas">★★★★★</div>
+                        <p class="testimonial-text">"La organización para Machu Picchu fue impecable. Nunca tuvimos que hacer filas innecesarias y nuestro guía hizo que cada lugar cobrara vida."</p>
+                        <div class="author">
+                            <div class="author-avatar" aria-hidden="true">CM</div>
+                            <div class="author-info">
+                                <strong>Camila Mendoza</strong>
+                                <span>Viajó a Cusco en Octubre</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="testimonial-card">
+                        <div class="stars" aria-label="Calificación: 5 de 5 estrellas">★★★★★</div>
+                        <p class="testimonial-text">"Viajamos en familia a Tarapoto y todo estuvo coordinado al minuto: los traslados desde el aeropuerto, el hotel frente a la laguna y los tours."</p>
+                        <div class="author">
+                            <div class="author-avatar" aria-hidden="true">JR</div>
+                            <div class="author-info">
+                                <strong>Jorge Ramírez</strong>
+                                <span>Viajó a Tarapoto en Septiembre</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="testimonial-card">
+                        <div class="stars" aria-label="Calificación: 5 de 5 estrellas">★★★★★</div>
+                        <p class="testimonial-text">"Excelente atención desde la cotización. Nos armaron un paquete a medida para Arequipa y el Colca respetando nuestro presupuesto."</p>
+                        <div class="author">
+                            <div class="author-avatar" aria-hidden="true">LV</div>
+                            <div class="author-info">
+                                <strong>Lucía Valdivia</strong>
+                                <span>Viajó a Arequipa en Noviembre</span>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================================================================
+             FORMULARIO DE COTIZACIÓN ACCESIBLE
+             ================================================================== -->
+        <section id="cotizar" class="section section-alt">
+            <div class="container">
+                <div class="quote-wrapper">
+                    <div class="quote-info">
+                        <h2>¿Listo para tu próxima aventura?</h2>
+                        <p>Completa este breve formulario y un asesor de viajes te enviará una propuesta personalizada en menos de 2 horas.</p>
+                        <ul class="quote-list">
+                            <li>✓ Cotización gratuita y sin compromiso</li>
+                            <li>✓ Itinerarios adaptados a tu ritmo y presupuesto</li>
+                            <li>✓ Opciones de pago en cuotas sin intereses</li>
+                        </ul>
+                    </div>
+
+                    <form class="quote-form" action="#cotizar" aria-label="Formulario de solicitud de cotización">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="nombre">Nombre completo *</label>
+                                <input type="text" id="nombre" name="nombre" class="form-control" placeholder="Ej. Ana Torres" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="telefono">Teléfono / WhatsApp *</label>
+                                <input type="tel" id="telefono" name="telefono" class="form-control" placeholder="Ej. 999 888 777" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="correo">Correo electrónico *</label>
+                                <input type="email" id="correo" name="correo" class="form-control" placeholder="ana@ejemplo.com" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="paquete">Destino de interés</label>
+                                <select id="paquete" name="paquete" class="form-control">
+                                    <option value="cusco">Cusco &amp; Machu Picchu</option>
+                                    <option value="paracas">Paracas &amp; Huacachina</option>
+                                    <option value="arequipa">Arequipa &amp; Colca</option>
+                                    <option value="tarapoto">Tarapoto &amp; Laguna Azul</option>
+                                    <option value="otro">Otro destino a medida</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="mensaje">Comentarios adicionales (opcional)</label>
+                            <textarea id="mensaje" name="mensaje" class="form-control" placeholder="Cuéntanos fechas tentativas, cantidad de personas o preferencias especiales..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">
+                            Solicitar Cotización Gratuita
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ======================================================================
+         PIE DE PÁGINA (FOOTER ESTRUCTURADO)
+         ====================================================================== -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="#inicio" class="logo">
+                        <div class="logo-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                <path d="m8 3 4 8 5-5 5 15H2L8 3z"/>
+                            </svg>
+                        </div>
+                        <span>Andes &amp; Horizonte</span>
+                    </a>
+                    <p>Agencia de turismo receptivo y nacional registrada en MINCETUR. Conectamos viajeros con la riqueza cultural y natural del Perú.</p>
+                    <div class="social-links">
+                        <a href="#inicio" class="social-link" aria-label="Visitar nuestro Instagram">IG</a>
+                        <a href="#inicio" class="social-link" aria-label="Visitar nuestro Facebook">FB</a>
+                        <a href="#inicio" class="social-link" aria-label="Visitar nuestro TikTok">TK</a>
+                    </div>
+                </div>
+
+                <div>
+                    <h4>Destinos</h4>
+                    <ul class="footer-links">
+                        <li><a href="#destinos">Cusco y Machu Picchu</a></li>
+                        <li><a href="#destinos">Paracas e Ica</a></li>
+                        <li><a href="#destinos">Arequipa y Colca</a></li>
+                        <li><a href="#destinos">Tarapoto y Selva Alta</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4>Empresa</h4>
+                    <ul class="footer-links">
+                        <li><a href="#beneficios">Sobre Nosotros</a></li>
+                        <li><a href="#testimonios">Testimonios</a></li>
+                        <li><a href="#cotizar">Viajes Corporativos</a></li>
+                        <li><a href="#cotizar">Términos y Condiciones</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4>Contacto</h4>
+                    <ul class="footer-links">
+                        <li>📍 Av. Larco 1150, Miraflores, Lima</li>
+                        <li>📞 +51 (01) 445-8920</li>
+                        <li>✉️ reservas@andesyhorizonte.pe</li>
+                        <li>🕒 Lun - Sáb: 9:00 am - 7:00 pm</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2026 Andes &amp; Horizonte S.A.C. Todos los derechos reservados.</p>
+                <p>Prototipo diseñado bajo estándares de Usabilidad y HCI.</p>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>
